@@ -2345,5 +2345,1207 @@ window.addEventListener("focus", () => {
   renderAll();
 });
 </script>
+  <!-- MEJORAS DEL PRÁCTICO: pegar antes de </body> -->
+
+<style>
+  #practice-upgrade {
+    max-width: 1214px;
+    margin: 22px auto;
+  }
+
+  #practice-upgrade .px-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  #practice-upgrade .px-box {
+    border: 1px solid #dce5de;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 18px 0;
+  }
+
+  #practice-upgrade .px-box h3 {
+    margin-top: 0;
+  }
+
+  #practice-upgrade .px-error {
+    border-left: 4px solid #c17458;
+  }
+
+  #practice-upgrade .px-resolved {
+    border-left-color: #478761;
+    background: #f3f8f4;
+  }
+
+  #practice-upgrade .px-tag {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    background: #edf4ef;
+  }
+
+  #practice-upgrade .px-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  #practice-upgrade table {
+    min-width: 680px;
+  }
+
+  #practice-upgrade .px-level {
+    padding: 10px;
+    border-radius: 7px;
+    background: #f2f5f2;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  #practice-upgrade summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 8px 0;
+  }
+
+  @media (max-width: 650px) {
+    #practice-upgrade {
+      margin: 22px 18px;
+    }
+
+    #practice-upgrade .px-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section id="practice-upgrade" class="panel">
+  <h2>Mi entrenamiento práctico</h2>
+
+  <p class="notice">
+    Tus bloques y contadores anteriores se conservan.
+    Aquí puedes registrar las sesiones nuevas y los ejercicios que
+    necesitas repetir. Las estadísticas de este apartado se calculan
+    únicamente con esas sesiones.
+  </p>
+
+  <!-- DOMINIO DEL BLOQUE -->
+  <div class="px-box">
+    <h3>Dominio por bloque</h3>
+
+    <div class="px-grid">
+      <label class="field">
+        Bloque
+        <select id="px-level-block" required></select>
+      </label>
+
+      <label class="field">
+        ¿Cómo lo llevas?
+        <select id="px-level">
+          <option value="unknown">⚪ Sin evaluar</option>
+          <option value="bad">🔴 Necesito ayuda</option>
+          <option value="regular">🟠 Lo resuelvo con dudas</option>
+          <option value="good">🟢 Lo resuelvo sin ayuda</option>
+        </select>
+      </label>
+    </div>
+
+    <button id="px-save-level" type="button">
+      Guardar dominio
+    </button>
+
+    <p class="notice">
+      Esta valoración es independiente del número de ejercicios.
+      No se cambia automáticamente por resolver un único problema.
+    </p>
+
+    <div id="px-level-summary"></div>
+  </div>
+
+  <!-- NUEVA SESIÓN -->
+  <details class="px-box" open>
+    <summary>Registrar una sesión de prácticos</summary>
+
+    <form id="px-session-form">
+      <div class="px-grid">
+        <label class="field">
+          Bloque
+          <select id="px-session-block" required></select>
+        </label>
+
+        <label class="field">
+          Fecha de la sesión
+          <input id="px-session-date" type="date" required>
+        </label>
+      </div>
+
+      <div class="px-grid">
+        <label class="field">
+          Tipo de ejercicio
+          <input
+            id="px-session-type"
+            maxlength="180"
+            placeholder="Ej.: circuitos de corriente continua"
+          >
+        </label>
+
+        <label class="field">
+          Tipo de sesión
+          <select id="px-session-mode">
+            <option value="new">Ejercicios nuevos</option>
+            <option value="repeat">Repetición de ejercicios</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="px-grid">
+        <label class="field">
+          Correctos sin ayuda
+          <input
+            id="px-session-alone"
+            type="number"
+            min="0"
+            max="999"
+            step="1"
+            value="0"
+            required
+          >
+        </label>
+
+        <label class="field">
+          Correctos con ayuda
+          <input
+            id="px-session-help"
+            type="number"
+            min="0"
+            max="999"
+            step="1"
+            value="0"
+            required
+          >
+        </label>
+      </div>
+
+      <div class="px-grid">
+        <label class="field">
+          Sin resolver o incorrectos
+          <input
+            id="px-session-pending"
+            type="number"
+            min="0"
+            max="999"
+            step="1"
+            value="0"
+            required
+          >
+        </label>
+
+        <label class="field">
+          Minutos empleados
+          <input
+            id="px-session-minutes"
+            type="number"
+            min="1"
+            max="600"
+            step="1"
+            value="30"
+            required
+          >
+        </label>
+      </div>
+
+      <p class="notice">
+        Cada ejercicio debe aparecer en una sola categoría.
+        Los correctos sin ayuda y con ayuda se sumarán al contador
+        actual de ejercicios resueltos del bloque.
+        Los pendientes no se suman como resueltos.
+      </p>
+
+      <label class="field">
+        Notas de la sesión
+        <textarea
+          id="px-session-notes"
+          maxlength="2000"
+          rows="3"
+          placeholder="Qué has practicado y qué necesitas mejorar"
+        ></textarea>
+      </label>
+
+      <button class="primary" type="submit">
+        Guardar sesión
+      </button>
+    </form>
+  </details>
+
+  <!-- ESTADÍSTICAS -->
+  <div class="px-box">
+    <div class="heading">
+      <h3>Entrenamiento de la semana seleccionada</h3>
+    </div>
+
+    <p id="px-week-range" class="notice"></p>
+    <div id="px-week-stats" class="summary"></div>
+    <p id="px-week-info" class="notice"></p>
+
+    <p class="notice">
+      Usa el selector de semana del apartado «Mi progreso semanal».
+      Los contadores que ya tenías antes de esta mejora no se convierten
+      en sesiones ficticias.
+    </p>
+  </div>
+
+  <!-- CUADERNO DE ERRORES -->
+  <details class="px-box">
+    <summary>Añadir un ejercicio al cuaderno de errores</summary>
+
+    <form id="px-error-form">
+      <label class="field">
+        Bloque
+        <select id="px-error-block" required></select>
+      </label>
+
+      <label class="field">
+        Ejercicio o referencia
+        <input
+          id="px-error-title"
+          maxlength="250"
+          placeholder="Ej.: ejercicio 8 del cuaderno, circuito mixto"
+          required
+        >
+      </label>
+
+      <label class="field">
+        ¿Qué ha fallado?
+        <textarea
+          id="px-error-reason"
+          rows="3"
+          maxlength="2000"
+          placeholder="Concepto, planteamiento, cálculo, unidades…"
+          required
+        ></textarea>
+      </label>
+
+      <label class="field">
+        Cómo se resuelve o qué debes recordar
+        <textarea
+          id="px-error-solution"
+          rows="3"
+          maxlength="2000"
+        ></textarea>
+      </label>
+
+      <label class="field">
+        Fecha para volver a intentarlo
+        <input id="px-error-date" type="date" required>
+      </label>
+
+      <p class="notice">
+        Añadir una ficha no suma un ejercicio ni una sesión:
+        sirve para organizar lo que debes repetir.
+      </p>
+
+      <button class="primary" type="submit">
+        Añadir al cuaderno
+      </button>
+    </form>
+  </details>
+
+  <div class="heading">
+    <h3>Ejercicios por repetir</h3>
+
+    <select id="px-error-filter" aria-label="Filtrar errores">
+      <option value="pending">Pendientes</option>
+      <option value="resolved">Resueltos sin ayuda</option>
+      <option value="all">Todos</option>
+    </select>
+  </div>
+
+  <p id="px-errors-summary" class="notice"></p>
+  <div id="px-errors"></div>
+
+  <!-- HISTORIAL -->
+  <details class="px-box">
+    <summary>Historial de sesiones</summary>
+
+    <p class="notice">
+      Se muestran las últimas 30 sesiones.
+      La copia completa conserva todo el historial.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Bloque / tipo</th>
+            <th>Sesión</th>
+            <th>Sin ayuda</th>
+            <th>Con ayuda</th>
+            <th>Pendientes</th>
+            <th>Minutos</th>
+          </tr>
+        </thead>
+        <tbody id="px-history"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<!-- REGISTRAR REINTENTO -->
+<dialog id="px-retry-dialog">
+  <form id="px-retry-form">
+    <h2>Volver a intentar el ejercicio</h2>
+
+    <p id="px-retry-title"></p>
+
+    <label class="field">
+      Fecha
+      <input id="px-retry-date" type="date" required>
+    </label>
+
+    <label class="field">
+      Resultado
+      <select id="px-retry-result">
+        <option value="alone">Correcto sin ayuda</option>
+        <option value="help">Correcto con ayuda</option>
+        <option value="pending">No lo he resuelto</option>
+      </select>
+    </label>
+
+    <label class="field">
+      Minutos empleados
+      <input
+        id="px-retry-minutes"
+        type="number"
+        min="1"
+        max="600"
+        step="1"
+        value="20"
+        required
+      >
+    </label>
+
+    <label class="field">
+      Si necesitas repetirlo, próxima fecha
+      <input id="px-retry-next" type="date" required>
+    </label>
+
+    <label class="field">
+      Notas
+      <textarea id="px-retry-notes" maxlength="2000" rows="3"></textarea>
+    </label>
+
+    <p class="notice">
+      El reintento se guarda como una sesión de un ejercicio.
+      Solo se marca como resuelto en el cuaderno cuando sale sin ayuda.
+    </p>
+
+    <div class="actions">
+      <button id="px-retry-cancel" type="button">
+        Cancelar
+      </button>
+
+      <button class="primary" type="submit">
+        Guardar reintento
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  /*
+    Ampliación compatible con la versión anterior.
+
+    No cambia las claves del navegador ni sustituye tus temas,
+    bloques, simulacros, valoraciones o contadores.
+
+    El historial nuevo se añade dentro de data.practiceV1,
+    que también queda incluido en la exportación completa.
+  */
+
+  const el = id => document.getElementById(id);
+  const box = el("practice-upgrade");
+
+  const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+
+  const makeId = () =>
+    `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  const levelLabels = {
+    unknown: "⚪ Sin evaluar",
+    bad: "🔴 Necesito ayuda",
+    regular: "🟠 Lo resuelvo con dudas",
+    good: "🟢 Lo resuelvo sin ayuda"
+  };
+
+  let ready = true;
+  let retryId = null;
+
+  function emptyPractice() {
+    return {
+      version: 1,
+      sessions: [],
+      errors: [],
+      levels: []
+    };
+  }
+
+  function practice(source = data) {
+    return source.practiceV1 || emptyPractice();
+  }
+
+  function validText(value, max, required = false) {
+    return typeof value === "string" &&
+      value.length <= max &&
+      (!required || value.trim().length > 0);
+  }
+
+  function validInteger(value, max) {
+    return Number.isInteger(value) &&
+      value >= 0 &&
+      value <= max;
+  }
+
+  function pastDate(value) {
+    return isDate(value) && value <= dateKey();
+  }
+
+  function validatePractice(value) {
+    if (
+      !value ||
+      value.version !== 1 ||
+      !Array.isArray(value.sessions) ||
+      !Array.isArray(value.errors) ||
+      !Array.isArray(value.levels)
+    ) {
+      throw Error("El historial del práctico no tiene un formato válido.");
+    }
+
+    const sessionIds = new Set();
+
+    for (const session of value.sessions) {
+      if (
+        !session ||
+        !validText(session.id, 150, true) ||
+        sessionIds.has(session.id) ||
+        !validText(session.blockId, 250, true) ||
+        !validText(session.blockTitle, 250, true) ||
+        !pastDate(session.date) ||
+        !validText(session.type, 250) ||
+        !["new", "repeat"].includes(session.mode) ||
+        !validInteger(session.alone, 999) ||
+        !validInteger(session.help, 999) ||
+        !validInteger(session.pending, 999) ||
+        session.alone + session.help + session.pending < 1 ||
+        !validInteger(session.minutes, 600) ||
+        session.minutes < 1 ||
+        !validText(session.notes, 2000)
+      ) {
+        throw Error("Hay una sesión de prácticos no válida.");
+      }
+
+      sessionIds.add(session.id);
+    }
+
+    const errorIds = new Set();
+
+    for (const error of value.errors) {
+      if (
+        !error ||
+        !validText(error.id, 150, true) ||
+        errorIds.has(error.id) ||
+        !validText(error.blockId, 250, true) ||
+        !validText(error.blockTitle, 250, true) ||
+        !validText(error.title, 250, true) ||
+        !validText(error.reason, 2000, true) ||
+        !validText(error.solution, 2000) ||
+        !pastDate(error.createdAt) ||
+        !isDate(error.nextDate) ||
+        !["pending", "resolved"].includes(error.status) ||
+        !Array.isArray(error.sessionIds) ||
+        !error.sessionIds.every(id =>
+          typeof id === "string" && sessionIds.has(id)
+        )
+      ) {
+        throw Error("Hay una ficha del cuaderno de errores no válida.");
+      }
+
+      errorIds.add(error.id);
+    }
+
+    const blockIds = new Set();
+
+    for (const item of value.levels) {
+      if (
+        !item ||
+        !validText(item.blockId, 250, true) ||
+        blockIds.has(item.blockId) ||
+        !Object.prototype.hasOwnProperty.call(levelLabels, item.level)
+      ) {
+        throw Error("Hay una valoración de prácticos no válida.");
+      }
+
+      blockIds.add(item.blockId);
+    }
+
+    return value;
+  }
+
+  /*
+    Si existiera un historial nuevo dañado, se protege en lugar
+    de sustituirlo por uno vacío. La página anterior sigue funcionando.
+  */
+  try {
+    validatePractice(practice());
+  } catch (error) {
+    ready = false;
+    notify(error.message + " Exporta una copia antes de continuar.");
+
+    box.querySelectorAll("button,input,select,textarea").forEach(control => {
+      control.disabled = true;
+    });
+  }
+
+  function writable(next) {
+    if (!next.practiceV1) {
+      next.practiceV1 = emptyPractice();
+    }
+
+    return next.practiceV1;
+  }
+
+  function save(next) {
+    if (!ready) {
+      notify("El historial del práctico está protegido. Conserva una copia.");
+      return false;
+    }
+
+    try {
+      validatePractice(practice(next));
+
+      if (!commit(next)) return false;
+
+      renderAll();
+      return true;
+    } catch (error) {
+      alert(error.message);
+      return false;
+    }
+  }
+
+  function findBlock(id, source = data) {
+    return source.practicals.find(block => block.id === id);
+  }
+
+  function requireBlock(id, source = data) {
+    const block = findBlock(id, source);
+
+    if (!block) {
+      throw Error("Selecciona un bloque de prácticos existente.");
+    }
+
+    return block;
+  }
+
+  function addSession(next, session) {
+    const block = requireBlock(session.blockId, next);
+    const solved = session.alone + session.help;
+
+    if (block.solved + solved > 99999) {
+      throw Error("El contador del bloque superaría su límite.");
+    }
+
+    writable(next).sessions.push(session);
+
+    /*
+      Se suma a lo que ya habías registrado.
+      No se reemplaza el contador anterior.
+    */
+    block.solved += solved;
+
+    if (!block.lastPractice || session.date > block.lastPractice) {
+      block.lastPractice = session.date;
+    }
+
+    /*
+      También se incorpora al resumen semanal anterior.
+      No vuelve a contarse mediante el formulario antiguo.
+    */
+    if (solved > 0) {
+      next.events.push({
+        date: session.date,
+        kind: "exercise",
+        amount: solved
+      });
+    }
+  }
+
+  function fillBlockSelect(id) {
+    const select = el(id);
+    const previous = select.value;
+
+    select.innerHTML = data.practicals.length
+      ? data.practicals.map(block => `
+          <option value="${escapeText(block.id)}">
+            ${escapeText(block.title)}
+          </option>
+        `).join("")
+      : '<option value="">Añade primero tus bloques de prácticos</option>';
+
+    if (data.practicals.some(block => block.id === previous)) {
+      select.value = previous;
+    }
+  }
+
+  function levelFor(blockId) {
+    return practice().levels.find(item => item.blockId === blockId)?.level
+      || "unknown";
+  }
+
+  function showSelectedLevel() {
+    el("px-level").value = levelFor(el("px-level-block").value);
+  }
+
+  function selectedWeekDates() {
+    return weekDates();
+  }
+
+  function renderPracticeWeek() {
+    if (!ready) return;
+
+    const dates = selectedWeekDates();
+    const sessions = practice().sessions.filter(session =>
+      dates.includes(session.date)
+    );
+
+    const sum = key => sessions.reduce(
+      (total, session) => total + session[key],
+      0
+    );
+
+    const alone = sum("alone");
+    const help = sum("help");
+    const pending = sum("pending");
+    const attempted = alone + help + pending;
+
+    const blocks = new Set(
+      sessions.map(session => session.blockId)
+    ).size;
+
+    const activeDays = new Set(
+      sessions.map(session => session.date)
+    ).size;
+
+    const independentRate = attempted
+      ? Math.round(alone / attempted * 100)
+      : 0;
+
+    el("px-week-range").textContent =
+      `Del ${dates[0].split("-").reverse().join("/")} ` +
+      `al ${dates[6].split("-").reverse().join("/")}`;
+
+    el("px-week-stats").innerHTML = statsHTML([
+      [attempted, "Ejercicios intentados"],
+      [alone, "Correctos sin ayuda"],
+      [help, "Correctos con ayuda"],
+      [pending, "Pendientes o incorrectos"]
+    ]);
+
+    const newExercises = sessions
+      .filter(session => session.mode === "new")
+      .reduce(
+        (total, session) =>
+          total + session.alone + session.help + session.pending,
+        0
+      );
+
+    const repeatedExercises = sessions
+      .filter(session => session.mode === "repeat")
+      .reduce(
+        (total, session) =>
+          total + session.alone + session.help + session.pending,
+        0
+      );
+
+    el("px-week-info").textContent =
+      `${sessions.length} sesiones · ${activeDays} días · ` +
+      `${blocks} bloques · ${sum("minutes")} min. ` +
+      `${newExercises} ejercicios nuevos y ` +
+      `${repeatedExercises} repeticiones. ` +
+      `Resueltos sin ayuda: ${independentRate} % de los intentados.`;
+  }
+
+  function renderErrors() {
+    if (!ready) return;
+
+    const history = practice();
+    const filter = el("px-error-filter").value;
+
+    const pending = history.errors.filter(
+      error => error.status === "pending"
+    );
+
+    const due = pending.filter(
+      error => error.nextDate <= dateKey()
+    );
+
+    el("px-errors-summary").textContent =
+      `${pending.length} pendientes · ` +
+      `${due.length} previstos para hoy o atrasados · ` +
+      `${history.errors.filter(error => error.status === "resolved").length} ` +
+      "resueltos sin ayuda.";
+
+    const visible = history.errors
+      .filter(error => filter === "all" || error.status === filter)
+      .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+
+    el("px-errors").innerHTML = visible.map(error => {
+      const currentBlock = findBlock(error.blockId);
+      const isDue =
+        error.status === "pending" && error.nextDate <= dateKey();
+
+      return `
+        <article class="px-box px-error ${
+          error.status === "resolved" ? "px-resolved" : ""
+        }">
+          <h3>${escapeText(error.title)}</h3>
+
+          <p class="notice">
+            ${escapeText(currentBlock?.title || error.blockTitle)}
+          </p>
+
+          <span class="px-tag">
+            ${error.status === "resolved"
+              ? "🟢 Resuelto sin ayuda"
+              : isDue
+                ? "🔴 Pendiente para hoy o atrasado"
+                : "🟠 Pendiente"}
+          </span>
+
+          <p class="notice">
+            Próximo intento:
+            ${error.nextDate.split("-").reverse().join("/")}
+            · ${error.sessionIds.length} reintentos registrados
+          </p>
+
+          <p class="px-notes"><strong>Error:</strong>
+${escapeText(error.reason)}</p>
+
+          ${error.solution
+            ? `<p class="px-notes"><strong>Qué recordar:</strong>
+${escapeText(error.solution)}</p>`
+            : ""}
+
+          ${error.status === "pending" && currentBlock
+            ? `<button data-px-retry="${escapeText(error.id)}">
+                Registrar reintento
+              </button>`
+            : ""}
+
+          ${!currentBlock
+            ? `<p class="notice">
+                El bloque original ya no está en la lista actual.
+                La ficha y su historial se conservan.
+              </p>`
+            : ""}
+        </article>
+      `;
+    }).join("") || '<p class="notice">No hay ejercicios con este filtro.</p>';
+  }
+
+  function renderPractice() {
+    if (!ready) return;
+
+    for (const id of [
+      "px-level-block",
+      "px-session-block",
+      "px-error-block"
+    ]) {
+      fillBlockSelect(id);
+    }
+
+    showSelectedLevel();
+
+    el("px-level-summary").innerHTML = data.practicals.map(block => `
+      <p class="px-level">
+        <strong>${escapeText(block.title)}</strong><br>
+        ${levelLabels[levelFor(block.id)]}
+      </p>
+    `).join("");
+
+    const sessions = [...practice().sessions]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 30);
+
+    el("px-history").innerHTML = sessions.map(session => `
+      <tr>
+        <td>${session.date.split("-").reverse().join("/")}</td>
+        <td>
+          ${escapeText(
+            findBlock(session.blockId)?.title || session.blockTitle
+          )}
+          ${session.type
+            ? `<br><span class="notice">${escapeText(session.type)}</span>`
+            : ""}
+          ${session.notes
+            ? `<details>
+                <summary>Notas</summary>
+                <p class="px-notes">${escapeText(session.notes)}</p>
+              </details>`
+            : ""}
+        </td>
+        <td>${session.mode === "new" ? "Nueva" : "Repetición"}</td>
+        <td>${session.alone}</td>
+        <td>${session.help}</td>
+        <td>${session.pending}</td>
+        <td>${session.minutes}</td>
+      </tr>
+    `).join("");
+
+    renderPracticeWeek();
+    renderErrors();
+  }
+
+  /* Guardar dominio del bloque */
+  el("px-level-block").addEventListener("change", showSelectedLevel);
+
+  el("px-save-level").addEventListener("click", () => {
+    try {
+      const block = requireBlock(el("px-level-block").value);
+      const next = clone();
+      const history = writable(next);
+      const level = el("px-level").value;
+
+      history.levels = history.levels.filter(
+        item => item.blockId !== block.id
+      );
+
+      history.levels.push({
+        blockId: block.id,
+        level
+      });
+
+      if (save(next)) notify("Dominio del bloque guardado.");
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  /* Registrar sesión */
+  el("px-session-form").addEventListener("submit", event => {
+    event.preventDefault();
+
+    try {
+      const block = requireBlock(el("px-session-block").value);
+
+      const session = {
+        id: makeId(),
+        blockId: block.id,
+        blockTitle: block.title,
+        date: el("px-session-date").value,
+        type: el("px-session-type").value.trim(),
+        mode: el("px-session-mode").value,
+        alone: Number(el("px-session-alone").value),
+        help: Number(el("px-session-help").value),
+        pending: Number(el("px-session-pending").value),
+        minutes: Number(el("px-session-minutes").value),
+        notes: el("px-session-notes").value.trim()
+      };
+
+      const next = clone();
+      addSession(next, session);
+
+      if (save(next)) {
+        el("px-session-alone").value = 0;
+        el("px-session-help").value = 0;
+        el("px-session-pending").value = 0;
+        el("px-session-notes").value = "";
+
+        notify("Sesión guardada y contador del bloque actualizado.");
+      }
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  /* Añadir ficha de error */
+  el("px-error-form").addEventListener("submit", event => {
+    event.preventDefault();
+
+    try {
+      const block = requireBlock(el("px-error-block").value);
+      const next = clone();
+
+      writable(next).errors.push({
+        id: makeId(),
+        blockId: block.id,
+        blockTitle: block.title,
+        title: el("px-error-title").value.trim(),
+        reason: el("px-error-reason").value.trim(),
+        solution: el("px-error-solution").value.trim(),
+        createdAt: dateKey(),
+        nextDate: el("px-error-date").value,
+        status: "pending",
+        sessionIds: []
+      });
+
+      if (save(next)) {
+        el("px-error-title").value = "";
+        el("px-error-reason").value = "";
+        el("px-error-solution").value = "";
+
+        notify(
+          "Ejercicio añadido. Pulsa «Preparar plan» para incluir " +
+          "los errores que ya toca repetir."
+        );
+      }
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  function openRetry(id) {
+    const error = practice().errors.find(item => item.id === id);
+    if (!error) return;
+
+    if (!findBlock(error.blockId)) {
+      notify("El bloque de este ejercicio ya no está en la lista actual.");
+      return;
+    }
+
+    retryId = id;
+    el("px-retry-title").textContent = error.title;
+    el("px-retry-date").value = dateKey();
+    el("px-retry-date").max = dateKey();
+    el("px-retry-next").value = shiftDate(dateKey(), 3);
+    el("px-retry-result").value = "alone";
+    el("px-retry-minutes").value = 20;
+    el("px-retry-notes").value = "";
+    el("px-retry-dialog").showModal();
+  }
+
+  el("px-errors").addEventListener("click", event => {
+    const button = event.target.closest("[data-px-retry]");
+    if (button) openRetry(button.dataset.pxRetry);
+  });
+
+  el("px-error-filter").addEventListener("change", renderErrors);
+
+  el("px-retry-cancel").addEventListener("click", () => {
+    el("px-retry-dialog").close();
+  });
+
+  /* Registrar reintento como sesión real de un ejercicio */
+  el("px-retry-form").addEventListener("submit", event => {
+    event.preventDefault();
+
+    try {
+      const next = clone();
+      const history = writable(next);
+      const error = history.errors.find(item => item.id === retryId);
+
+      if (!error) throw Error("No se encuentra el ejercicio.");
+
+      const block = requireBlock(error.blockId, next);
+      const outcome = el("px-retry-result").value;
+      const date = el("px-retry-date").value;
+      const nextDate = el("px-retry-next").value;
+
+      if (outcome !== "alone" && nextDate < date) {
+        throw Error(
+          "La próxima fecha no puede ser anterior a este reintento."
+        );
+      }
+
+      const session = {
+        id: makeId(),
+        blockId: block.id,
+        blockTitle: block.title,
+        date,
+        type: error.title,
+        mode: "repeat",
+        alone: outcome === "alone" ? 1 : 0,
+        help: outcome === "help" ? 1 : 0,
+        pending: outcome === "pending" ? 1 : 0,
+        minutes: Number(el("px-retry-minutes").value),
+        notes: el("px-retry-notes").value.trim()
+      };
+
+      addSession(next, session);
+      error.sessionIds.push(session.id);
+
+      if (outcome === "alone") {
+        error.status = "resolved";
+      } else {
+        error.status = "pending";
+        error.nextDate = nextDate;
+      }
+
+      if (save(next)) {
+        el("px-retry-dialog").close();
+
+        notify(
+          outcome === "alone"
+            ? "Reintento guardado: resuelto sin ayuda."
+            : "Reintento guardado. El ejercicio sigue pendiente."
+        );
+      }
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  /*
+    Integración con las copias.
+
+    La exportación anterior ya exporta todo data, por lo que incluye
+    automáticamente practiceV1.
+
+    Al importar una copia antigua sin este apartado, se conserva
+    el historial nuevo que ya exista.
+  */
+  const previousCheckData = checkData;
+
+  checkData = function(value) {
+    const checked = previousCheckData(value);
+
+    if (checked.practiceV1 === undefined && data.practiceV1) {
+      checked.practiceV1 = structuredClone(data.practiceV1);
+    }
+
+    if (checked.practiceV1 !== undefined) {
+      validatePractice(checked.practiceV1);
+    }
+
+    return checked;
+  };
+
+  /*
+    Integración con el plan diario.
+
+    Un error vencido puede ocupar el primer tramo del plan.
+    El resto se rellena con las propuestas habituales sin superar
+    los minutos disponibles.
+  */
+  const previousMakePlan = makePlan;
+
+  makePlan = function(budget) {
+    const normalPlan = previousMakePlan(budget);
+
+    if (!ready) return normalPlan;
+
+    const due = practice().errors
+      .filter(error =>
+        error.status === "pending" &&
+        error.nextDate <= dateKey() &&
+        findBlock(error.blockId)
+      )
+      .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+
+    if (!due.length) return normalPlan;
+
+    const error = due[0];
+
+    const firstTask = {
+      id: makeId(),
+      type: "practical",
+      ref: error.blockId,
+      title: "Repetir: " + error.title,
+      minutes: Math.min(20, budget),
+      done: false,
+      errorId: error.id
+    };
+
+    const tasks = [firstTask];
+    let remaining = budget - firstTask.minutes;
+
+    for (const task of normalPlan.tasks) {
+      if (remaining < 10) break;
+
+      if (
+        task.type === "practical" &&
+        task.ref === error.blockId
+      ) {
+        continue;
+      }
+
+      const minutes = Math.min(task.minutes, remaining);
+      tasks.push({ ...task, minutes });
+      remaining -= minutes;
+    }
+
+    return {
+      ...normalPlan,
+      tasks
+    };
+  };
+
+  /*
+    En una tarea de error, «Abrir registro» abre el reintento.
+    Las tareas normales mantienen su comportamiento anterior.
+  */
+  el("plan-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-open-task]");
+    if (!button || !data.plan) return;
+
+    const task = data.plan.tasks[Number(button.dataset.openTask)];
+
+    if (!task?.errorId) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openRetry(task.errorId);
+  }, true);
+
+  /* Mantener actualizado el nuevo apartado */
+  const previousRenderAll = renderAll;
+
+  renderAll = function() {
+    previousRenderAll();
+    renderPractice();
+  };
+
+  const previousRenderWeek = renderWeek;
+
+  renderWeek = function() {
+    previousRenderWeek();
+    renderPracticeWeek();
+  };
+
+  /*
+    El selector de semana anterior tiene asignado su manejador.
+    Añadimos este para actualizar también las estadísticas nuevas.
+  */
+  el("week").addEventListener("change", renderPracticeWeek);
+
+  /*
+    Colocar la ampliación justo después del apartado de prácticos.
+  */
+  const practicalSection = el("practicals")?.closest("section");
+
+  if (practicalSection) {
+    practicalSection.after(box);
+  }
+
+  el("px-session-date").value = dateKey();
+  el("px-session-date").max = dateKey();
+  el("px-error-date").value = shiftDate(dateKey(), 3);
+
+  renderPractice();
+})();
+</script>
+
+<!-- FIN DE LAS MEJORAS DEL PRÁCTICO -->
 </body>
 </html>
