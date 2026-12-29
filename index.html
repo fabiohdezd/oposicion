@@ -3548,4 +3548,650 @@ ${escapeText(error.solution)}</p>`
 
 <!-- FIN DE LAS MEJORAS DEL PRÁCTICO -->
 </body>
+  <!-- VISTA VISUAL UNIFICADA DEL PRÁCTICO -->
+
+<style>
+  #practice-upgrade .pv-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  #practice-upgrade .pv-top h2 {
+    margin-bottom: 8px;
+  }
+
+  #practice-upgrade .pv-top p {
+    margin: 0;
+  }
+
+  #practice-upgrade .pv-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  #practice-upgrade .pv-stat {
+    padding: 18px;
+    border-radius: 12px;
+    background: #edf4ef;
+  }
+
+  #practice-upgrade .pv-stat strong {
+    display: block;
+    font-size: 30px;
+    color: #295642;
+  }
+
+  #practice-upgrade .pv-stat span {
+    display: block;
+    font-size: 12px;
+    color: #687c73;
+    margin-top: 5px;
+  }
+
+  #practice-upgrade .pv-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  #practice-upgrade .pv-tools input {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  #practice-upgrade .pv-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  #practice-upgrade .pv-card {
+    --pv-color: #89978e;
+    --pv-pale: #f0f3f1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #dce5de;
+    border-top: 5px solid var(--pv-color);
+    border-radius: 12px;
+    background: white;
+  }
+
+  #practice-upgrade .pv-card[data-level="good"] {
+    --pv-color: #378552;
+    --pv-pale: #eaf5ed;
+  }
+
+  #practice-upgrade .pv-card[data-level="regular"] {
+    --pv-color: #c58a27;
+    --pv-pale: #fff3df;
+  }
+
+  #practice-upgrade .pv-card[data-level="bad"] {
+    --pv-color: #bf6159;
+    --pv-pale: #fbecea;
+  }
+
+  #practice-upgrade .pv-card h3 {
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  #practice-upgrade .pv-level-select {
+    width: 100%;
+    background: var(--pv-pale);
+    color: #314c3d;
+    border-color: transparent;
+    font-size: 12px;
+  }
+
+  #practice-upgrade .pv-number {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    color: #295642;
+  }
+
+  #practice-upgrade .pv-caption {
+    font-size: 11px;
+    color: #7a8a80;
+    margin-top: 6px;
+  }
+
+  #practice-upgrade .pv-bar {
+    height: 7px;
+    border-radius: 8px;
+    background: #edf1ed;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+
+  #practice-upgrade .pv-bar span {
+    display: block;
+    height: 100%;
+    background: #508e68;
+    border-radius: inherit;
+  }
+
+  #practice-upgrade .pv-breakdown {
+    font-size: 11px;
+    line-height: 1.8;
+    color: #687c73;
+  }
+
+  #practice-upgrade .pv-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  #practice-upgrade .pv-card-actions button {
+    flex: 1;
+    font-size: 12px;
+  }
+
+  #practice-upgrade .pv-last {
+    font-size: 11px;
+    color: #7a8a80;
+    border-top: 1px solid #edf1ed;
+    padding-top: 12px;
+  }
+
+  #practice-upgrade > details.px-box {
+    background: #fafcfb;
+    border-radius: 12px;
+  }
+
+  #practice-upgrade > details.px-box > summary {
+    color: #295642;
+    padding: 6px 0;
+  }
+
+  #practice-upgrade .pv-error-detail {
+    border-top: 1px solid #e5ebe6;
+    margin-top: 12px;
+    padding-top: 6px;
+  }
+
+  #practice-upgrade .pv-error-detail summary {
+    font-size: 12px;
+    color: #52705e;
+  }
+
+  @media (max-width: 1000px) {
+    #practice-upgrade .pv-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    #practice-upgrade .pv-cards {
+      grid-template-columns: 1fr;
+    }
+
+    #practice-upgrade .pv-summary {
+      gap: 7px;
+    }
+
+    #practice-upgrade .pv-stat {
+      padding: 12px;
+    }
+
+    #practice-upgrade .pv-stat strong {
+      font-size: 24px;
+    }
+
+    #practice-upgrade .pv-stat span {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  "use strict";
+
+  /*
+    Ampliación visual para la versión con entrenamiento práctico.
+
+    Reutiliza los formularios y el guardado existentes.
+    No migra datos, no reinicia contadores y no cambia las
+    claves del almacenamiento.
+  */
+
+  const get = id => document.getElementById(id);
+  const root = get("practice-upgrade");
+
+  if (!root || !get("px-session-form")) {
+    console.warn(
+      "La vista visual necesita la mejora anterior del práctico."
+    );
+    return;
+  }
+
+  if (get("pv-dashboard")) return;
+
+  const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+
+  const normalize = value => String(value)
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const levels = {
+    unknown: "⚪ Sin evaluar",
+    bad: "🔴 Necesito ayuda",
+    regular: "🟠 Con dudas",
+    good: "🟢 Sin ayuda"
+  };
+
+  function practicalData() {
+    return data.practiceV1 || {
+      sessions: [],
+      errors: [],
+      levels: []
+    };
+  }
+
+  function blockLevel(blockId) {
+    const value = practicalData().levels.find(
+      item => item.blockId === blockId
+    )?.level;
+
+    return Object.prototype.hasOwnProperty.call(levels, value)
+      ? value
+      : "unknown";
+  }
+
+  /*
+    Ocultar la lista antigua y la valoración separada.
+    Sus elementos siguen existiendo para que los formularios
+    y sus funciones continúen funcionando.
+  */
+  const previousSection = get("practicals")?.closest("section");
+
+  const previousLevelBox =
+    get("px-level-block")?.closest(".px-box");
+
+  if (previousLevelBox) {
+    previousLevelBox.hidden = true;
+  }
+
+  Array.from(root.children).forEach(child => {
+    if (child.tagName === "H2" || child.tagName === "P") {
+      child.hidden = true;
+    }
+  });
+
+  const dashboard = document.createElement("div");
+  dashboard.id = "pv-dashboard";
+
+  dashboard.innerHTML = `
+    <div class="pv-top">
+      <div>
+        <p class="eyebrow">ENTRENAMIENTO PRÁCTICO</p>
+        <h2>Mis bloques de prácticos</h2>
+        <p class="notice">
+          Elige un bloque, registra una sesión y repite lo que necesites.
+        </p>
+      </div>
+      <div id="pv-add-host"></div>
+    </div>
+
+    <div id="pv-summary" class="pv-summary"></div>
+
+    <div class="pv-tools">
+      <input
+        id="pv-search"
+        type="search"
+        placeholder="Buscar bloque…"
+        aria-label="Buscar bloque de prácticos"
+      >
+
+      <select id="pv-filter" aria-label="Filtrar por dominio">
+        <option value="all">Todos los niveles</option>
+        <option value="unknown">⚪ Sin evaluar</option>
+        <option value="bad">🔴 Necesito ayuda</option>
+        <option value="regular">🟠 Con dudas</option>
+        <option value="good">🟢 Sin ayuda</option>
+      </select>
+    </div>
+
+    <div id="pv-cards" class="pv-cards"></div>
+
+    <p class="notice">
+      «Ejercicios acumulados» conserva tu contador anterior.
+      El porcentaje sin ayuda se calcula solo con las sesiones
+      registradas en el nuevo entrenamiento.
+    </p>
+  `;
+
+  root.prepend(dashboard);
+
+  /*
+    Mover el botón original conserva su funcionamiento.
+  */
+  const addButton = get("add-practicals");
+
+  if (addButton) {
+    get("pv-add-host").appendChild(addButton);
+  }
+
+  if (
+    previousSection &&
+    previousSection !== root &&
+    !previousSection.contains(root)
+  ) {
+    previousSection.hidden = true;
+  }
+
+  /*
+    El formulario queda cerrado hasta pulsar Practicar.
+  */
+  const sessionDetails =
+    get("px-session-form").closest("details");
+
+  if (sessionDetails) {
+    sessionDetails.open = false;
+
+    const summary = sessionDetails.querySelector("summary");
+
+    if (summary) {
+      summary.textContent = "Registrar una sesión";
+    }
+  }
+
+  function foldErrorDetails() {
+    root.querySelectorAll("#px-errors .px-error").forEach(article => {
+      if (article.querySelector(".pv-error-detail")) return;
+
+      const notes = Array.from(
+        article.querySelectorAll(".px-notes")
+      );
+
+      if (!notes.length) return;
+
+      const details = document.createElement("details");
+      details.className = "pv-error-detail";
+
+      const summary = document.createElement("summary");
+      summary.textContent = "Ver error y solución";
+
+      details.appendChild(summary);
+      notes[0].before(details);
+
+      notes.forEach(note => details.appendChild(note));
+    });
+  }
+
+  function renderVisual() {
+    const history = practicalData();
+
+    const autonomous = data.practicals.filter(
+      block => blockLevel(block.id) === "good"
+    ).length;
+
+    const totalSolved = data.practicals.reduce(
+      (total, block) => total + block.solved,
+      0
+    );
+
+    const dueErrors = history.errors.filter(error =>
+      error.status === "pending" &&
+      error.nextDate <= dateKey()
+    ).length;
+
+    get("pv-summary").innerHTML = `
+      <div class="pv-stat">
+        <strong>${autonomous}/${data.practicals.length}</strong>
+        <span>Bloques valorados «Sin ayuda»</span>
+      </div>
+
+      <div class="pv-stat">
+        <strong>${totalSolved}</strong>
+        <span>Ejercicios acumulados</span>
+      </div>
+
+      <div class="pv-stat">
+        <strong>${dueErrors}</strong>
+        <span>Errores que toca repetir</span>
+      </div>
+    `;
+
+    const query = normalize(get("pv-search").value);
+    const filter = get("pv-filter").value;
+
+    const visible = data.practicals
+      .map((block, index) => ({ block, index }))
+      .filter(({ block }) =>
+        normalize(block.title).includes(query) &&
+        (filter === "all" || blockLevel(block.id) === filter)
+      );
+
+    get("pv-cards").innerHTML = visible.map(({ block, index }) => {
+      const level = blockLevel(block.id);
+
+      const sessions = history.sessions.filter(
+        session => session.blockId === block.id
+      );
+
+      const sum = key => sessions.reduce(
+        (total, session) => total + session[key],
+        0
+      );
+
+      const alone = sum("alone");
+      const help = sum("help");
+      const pending = sum("pending");
+      const attempted = alone + help + pending;
+
+      const independentRate = attempted
+        ? Math.round(alone / attempted * 100)
+        : null;
+
+      const errors = history.errors.filter(error =>
+        error.blockId === block.id &&
+        error.status === "pending"
+      ).length;
+
+      return `
+        <article class="pv-card" data-level="${level}">
+          <h3>${escapeText(block.title)}</h3>
+
+          <select
+            class="pv-level-select"
+            data-pv-level="${index}"
+            aria-label="Dominio de ${escapeText(block.title)}"
+          >
+            ${Object.entries(levels).map(([value, label]) => `
+              <option
+                value="${value}"
+                ${value === level ? "selected" : ""}
+              >
+                ${label}
+              </option>
+            `).join("")}
+          </select>
+
+          <div>
+            <div class="pv-number">${block.solved}</div>
+            <div class="pv-caption">ejercicios acumulados</div>
+          </div>
+
+          <div>
+            ${independentRate !== null
+              ? `
+                <div class="pv-breakdown">
+                  <strong>${independentRate} % sin ayuda</strong>
+                  en las sesiones registradas
+                </div>
+
+                <div
+                  class="pv-bar"
+                  role="img"
+                  aria-label="${independentRate} por ciento sin ayuda"
+                >
+                  <span style="width:${independentRate}%"></span>
+                </div>
+
+                <div class="pv-breakdown">
+                  ${alone} sin ayuda ·
+                  ${help} con ayuda ·
+                  ${pending} pendientes
+                </div>
+              `
+              : `
+                <div class="pv-breakdown">
+                  Aún sin sesiones de entrenamiento registradas.
+                </div>
+              `}
+          </div>
+
+          <div class="pv-breakdown">
+            ${errors
+              ? `↻ ${errors} ejercicios en el cuaderno de errores`
+              : "Sin ejercicios pendientes en el cuaderno"}
+          </div>
+
+          <div class="pv-card-actions">
+            <button
+              type="button"
+              class="primary"
+              data-pv-session="${index}"
+            >
+              Practicar
+            </button>
+
+            <button type="button" data-pv-edit="${index}">
+              Editar datos
+            </button>
+          </div>
+
+          <div class="pv-last">
+            ${block.lastPractice
+              ? "Última práctica: " +
+                block.lastPractice.split("-").reverse().join("/")
+              : "Sin fecha de última práctica"}
+          </div>
+        </article>
+      `;
+    }).join("") || `
+      <p class="notice">
+        ${data.practicals.length
+          ? "No hay bloques con estos filtros."
+          : "Pulsa «Añadir bloques» para comenzar."}
+      </p>
+    `;
+
+    foldErrorDetails();
+  }
+
+  /*
+    Registrar una sesión o editar el contador existente.
+  */
+  get("pv-cards").addEventListener("click", event => {
+    const sessionButton = event.target.closest("[data-pv-session]");
+    const editButton = event.target.closest("[data-pv-edit]");
+
+    if (sessionButton) {
+      const block = data.practicals[
+        Number(sessionButton.dataset.pvSession)
+      ];
+
+      if (!block) return;
+
+      get("px-session-block").value = block.id;
+
+      if (sessionDetails) {
+        sessionDetails.open = true;
+
+        sessionDetails.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+
+      get("px-session-block").focus({ preventScroll: true });
+    }
+
+    if (editButton) {
+      const block = data.practicals[
+        Number(editButton.dataset.pvEdit)
+      ];
+
+      if (block) {
+        openPractical(block.id);
+      }
+    }
+  });
+
+  /*
+    Guardar el dominio mediante el formulario que ya existe.
+    Así se mantiene el mismo sistema de almacenamiento.
+  */
+  get("pv-cards").addEventListener("change", event => {
+    const select = event.target.closest("[data-pv-level]");
+    if (!select) return;
+
+    const block = data.practicals[
+      Number(select.dataset.pvLevel)
+    ];
+
+    if (!block) return;
+
+    const chosenLevel = select.value;
+
+    get("px-level-block").value = block.id;
+
+    get("px-level-block").dispatchEvent(
+      new Event("change", { bubbles: true })
+    );
+
+    get("px-level").value = chosenLevel;
+    get("px-save-level").click();
+
+    renderVisual();
+  });
+
+  get("pv-search").addEventListener("input", renderVisual);
+  get("pv-filter").addEventListener("change", renderVisual);
+
+  get("px-error-filter").addEventListener(
+    "change",
+    foldErrorDetails
+  );
+
+  /*
+    Actualizar las tarjetas después de cualquier guardado.
+  */
+  const previousRenderAll = renderAll;
+
+  renderAll = function() {
+    previousRenderAll();
+    renderVisual();
+  };
+
+  renderVisual();
+})();
+</script>
+
+<!-- FIN DE LA VISTA VISUAL -->
 </html>
